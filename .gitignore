@@ -1,0 +1,33 @@
+# Python (Backend)
+# --------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env
+
+# Node (Frontend)
+# --------------------
+node_modules/
+dist/
+.vite/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# Docker & Containerization
+# -------------------------
+# Ignore logs and temporary files from Docker containers
+logs/
+tmp/
+
+# Database Files
+# --------------------
+# Ignore temporary or local database files, if any
+*.sqlite3
+*.db
+*.bak

@@ -1,0 +1,62 @@
+version: "3.8"
+
+networks:
+  nas_gateway_network:
+    driver: bridge
+
+services:
+  gateway:
+    build:
+      context: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      - db
+      - redis
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DATABASE_URL=postgresql://user:password@db:5432/gateway_db
+      - REDIS_URL=redis://redis:6379/0
+      - RESEND_API_KEY=re_5gaBBr5T_JkL5ThHj8U64XNG8ms4TUPLq
+      - DASHBOARD_ORIGINS=http://localhost:8080,http://127.0.0.1:8080
+
+    networks:
+      - nas_gateway_network
+
+  dashboard:
+    build:
+      context: ./frontend
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend:/app
+    depends_on:
+      - gateway
+    networks:
+      - nas_gateway_network
+
+  db:
+    image: postgres:14-alpine
+    restart: unless-stopped
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=gateway_db
+    networks:
+      - nas_gateway_network
+
+  redis:
+    image: redis:6-alpine
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - nas_gateway_network
+
+volumes:
+  postgres_data:
+  redis_data:
