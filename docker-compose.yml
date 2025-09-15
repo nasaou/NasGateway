@@ -19,7 +19,7 @@ services:
       - PYTHONUNBUFFERED=1
       - DATABASE_URL=postgresql://user:password@db:5432/gateway_db
       - REDIS_URL=redis://redis:6379/0
-      - RESEND_API_KEY=re_5gaBBr5T_JkL5ThHj8U64XNG8ms4TUPLq
+      - RESEND_API_KEY=<your resend api key>
       - DASHBOARD_ORIGINS=http://localhost:8080,http://127.0.0.1:8080
 
     networks:
