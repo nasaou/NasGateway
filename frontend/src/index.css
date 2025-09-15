@@ -1,0 +1,237 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* NasGateway Dashboard Design System - Professional Admin Panel Theme */
+/* All colors MUST be HSL for proper theme consistency */
+
+@layer base {
+  :root {
+    /* Core Background & Surfaces */
+    --background: 248 50% 97%;
+    --foreground: 225 15% 20%;
+    
+    /* Dashboard-specific surfaces */
+    --dashboard-bg: 245 25% 95%;
+    --panel-bg: 0 0% 100%;
+    --sidebar-bg: 225 25% 15%;
+    --sidebar-border: 225 20% 25%;
+
+    /* Card & Panel System */
+    --card: 0 0% 100%;
+    --card-foreground: 225 15% 20%;
+    --card-border: 220 15% 90%;
+
+    /* Popover System */
+    --popover: 0 0% 100%;
+    --popover-foreground: 225 15% 20%;
+
+    /* Primary Brand Colors - Tech Blue */
+    --primary: 217 91% 60%;
+    --primary-hover: 217 91% 55%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 217 91% 70%;
+
+    /* Secondary System */
+    --secondary: 225 15% 95%;
+    --secondary-hover: 225 15% 90%;
+    --secondary-foreground: 225 15% 30%;
+
+    /* Muted/Neutral System */
+    --muted: 225 15% 96%;
+    --muted-foreground: 225 10% 50%;
+
+    /* Accent System */
+    --accent: 225 15% 95%;
+    --accent-foreground: 225 15% 25%;
+
+    /* Status Colors */
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --error: 0 84% 60%;
+    --info: 217 91% 60%;
+
+    /* Log Level Colors */
+    --log-info: 217 91% 60%;
+    --log-warning: 38 92% 50%;
+    --log-error: 0 84% 60%;
+    --log-success: 142 76% 36%;
+
+    /* Border & Input System */
+    --border: 220 15% 88%;
+    --input: 220 15% 95%;
+    --input-border: 220 15% 85%;
+    --ring: 217 91% 60%;
+
+    /* Professional Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    --gradient-panel: linear-gradient(180deg, hsl(var(--panel-bg)), hsl(225 15% 99%));
+    --gradient-sidebar: linear-gradient(180deg, hsl(var(--sidebar-bg)), hsl(225 30% 18%));
+
+    /* Professional Shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(225 15% 15% / 0.05);
+    --shadow-md: 0 4px 6px -1px hsl(225 15% 15% / 0.1), 0 2px 4px -1px hsl(225 15% 15% / 0.06);
+    --shadow-lg: 0 10px 15px -3px hsl(225 15% 15% / 0.1), 0 4px 6px -2px hsl(225 15% 15% / 0.05);
+    --shadow-glow: 0 0 20px hsl(var(--primary) / 0.15);
+
+    /* Spacing & Layout */
+    --radius: 0.5rem;
+    --radius-lg: 0.75rem;
+
+    /* Animation System */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-spring: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+    --sidebar-background: 0 0% 98%;
+
+    --sidebar-foreground: 240 5.3% 26.1%;
+
+    --sidebar-primary: 240 5.9% 10%;
+
+    --sidebar-primary-foreground: 0 0% 98%;
+
+    --sidebar-accent: 240 4.8% 95.9%;
+
+    --sidebar-accent-foreground: 240 5.9% 10%;
+
+    --sidebar-border: 220 13% 91%;
+
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    /* Dark theme for professional admin dashboard */
+    --background: 225 25% 8%;
+    --foreground: 225 15% 95%;
+    
+    --dashboard-bg: 225 25% 10%;
+    --panel-bg: 225 25% 12%;
+    --sidebar-bg: 225 30% 6%;
+    --sidebar-border: 225 25% 15%;
+
+    --card: 225 25% 12%;
+    --card-foreground: 225 15% 95%;
+    --card-border: 225 25% 20%;
+
+    --popover: 225 25% 12%;
+    --popover-foreground: 225 15% 95%;
+
+    --primary: 217 91% 65%;
+    --primary-hover: 217 91% 70%;
+    --primary-foreground: 225 25% 8%;
+    --primary-glow: 217 91% 75%;
+
+    --secondary: 225 25% 18%;
+    --secondary-hover: 225 25% 22%;
+    --secondary-foreground: 225 15% 85%;
+
+    --muted: 225 25% 15%;
+    --muted-foreground: 225 10% 65%;
+
+    --accent: 225 25% 18%;
+    --accent-foreground: 225 15% 90%;
+
+    --border: 225 25% 20%;
+    --input: 225 25% 15%;
+    --input-border: 225 25% 25%;
+    --ring: 217 91% 65%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
+    --gradient-panel: linear-gradient(180deg, hsl(var(--panel-bg)), hsl(225 25% 14%));
+    --gradient-sidebar: linear-gradient(180deg, hsl(var(--sidebar-bg)), hsl(225 30% 4%));
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-dashboard-bg text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Professional scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-muted/30;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-muted-foreground/30 rounded-md;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/50;
+  }
+}
+
+@layer components {
+  /* Dashboard-specific component styles */
+  .dashboard-panel {
+    @apply bg-panel-bg border border-card-border rounded-lg shadow-md transition-all duration-200 hover:shadow-lg;
+    background: var(--gradient-panel);
+  }
+
+  .sidebar-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-md transition-all duration-200;
+  }
+
+  .sidebar-item:hover {
+    @apply bg-white/10 transform translate-x-1;
+  }
+
+  .sidebar-item.active {
+    @apply bg-primary text-primary-foreground shadow-glow transform translate-x-1;
+  }
+
+  /* Animated elements */
+  .animate-item {
+    @apply transition-all duration-300 hover:scale-[1.02] hover:shadow-lg;
+  }
+
+  .hover-lift {
+    @apply transition-transform duration-200 hover:-translate-y-1;
+  }
+
+  /* Individual card hover effects */
+  .card-hover {
+    @apply transition-all duration-300 ease-out;
+  }
+
+  .card-hover:hover {
+    @apply scale-[1.02] shadow-lg;
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  /* Log styling */
+  .log-entry {
+    @apply font-mono text-sm p-2 rounded border-l-4;
+  }
+
+  .log-info {
+    @apply border-l-info bg-info/5 text-info;
+  }
+
+  .log-warning {
+    @apply border-l-warning bg-warning/5 text-warning;
+  }
+
+  .log-error {
+    @apply border-l-error bg-error/5 text-error;
+  }
+
+  .log-success {
+    @apply border-l-success bg-success/5 text-success;
+  }
+}
