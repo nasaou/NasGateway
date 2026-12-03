@@ -14,6 +14,17 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
+_http_client: httpx.AsyncClient | None = None
+
+
+def get_http_client() -> httpx.AsyncClient:
+    """One shared client, so connections are reused and the TLS context is built once."""
+    global _http_client
+    if _http_client is None:
+        _http_client = httpx.AsyncClient()
+    return _http_client
+
+
 async def forward_request(
     request: Request, endpoint_config: dict, r_client: redis.Redis
 ):
@@ -22,31 +33,32 @@ async def forward_request(
     timeout = settings.get("timeout_ms", 30000) / 1000.0
     target_url = endpoint_config["target_url"]
 
-    async with httpx.AsyncClient(timeout=timeout) as client:
-        try:
-            response = await client.request(
-                method=request.method,
-                url=target_url,
-                headers=dict(request.headers),
-                content=await request.body(),
+    client = get_http_client()
+    try:
+        response = await client.request(
+            method=request.method,
+            url=target_url,
+            headers=dict(request.headers),
+            content=await request.body(),
+            timeout=timeout,
+        )
+        return response
+    except httpx.RequestError as exc:
+        logging.error(f"Error forwarding request to target URL: {exc}")
+        if settings.get("email_alerts_enabled"):
+            await send_alert_email(
+                r_client=r_client,
+                subject="Nas Gateway Alert: Microservice Unreachable",
+                message="A microservice is unreachable.",
+                to_email=settings.get("alert_email"),
+                endpoint_path=request.url.path,
+                target_url=target_url,
+                error_details=str(exc),
             )
-            return response
-        except httpx.RequestError as exc:
-            logging.error(f"Error forwarding request to target URL: {exc}")
-            if settings.get("email_alerts_enabled"):
-                await send_alert_email(
-                    r_client=r_client,
-                    subject="Nas Gateway Alert: Microservice Unreachable",
-                    message="A microservice is unreachable.",
-                    to_email=settings.get("alert_email"),
-                    endpoint_path=request.url.path,
-                    target_url=target_url,
-                    error_details=str(exc),
-                )
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=f"Error forwarding request: {exc}",
-            )
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error forwarding request: {exc}",
+        )
 
 
 @router.api_route(
