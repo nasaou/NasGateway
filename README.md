@@ -1,131 +1,46 @@
-# NasGateway: An Enterprise-Ready API Gateway
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/hero-dark.svg"><img alt="NasGateway: cache hit 1.3 ms median, uncached 54 ms (was 84 ms), 300 requests per run on a laptop." src="docs/images/readme/hero.svg" width="100%"></picture>
 
-NasGateway is a powerful, enterprise-ready API gateway and operational dashboard designed to provide secure, observable, and configurable service routing. It centralizes critical functionalities like upstream proxying, authentication (API keys and optional JWT), caching, rate limiting, and CORS. With real-time logs streaming and email alerting, it simplifies the management and monitoring of your microservices architecture.
+<br>
 
-## 🌟 Key Features
+## What it does
 
-  * **Centralized Endpoint Management:** Easily define external-facing endpoints that proxy to internal microservices through a user-friendly dashboard. Configure each endpoint with specific allowed methods, authentication requirements, and caching policies.
-  * **Robust Security:** Secure your services with optional **API key authentication** and **JWT validation**, ensuring only authorized traffic reaches your backend.
-  * **Performance & Resilience:** Implement **rate limiting** to protect against malicious traffic and prevent service overload. Utilize **response caching** with customizable TTL (Time-to-Live) to reduce latency and decrease load on your upstream services.
-  * **Real-time Observability:** Gain instant insights with a live logs streaming feature powered by WebSockets. The dashboard provides a real-time view of all incoming requests and system events.
-  * **Proactive Alerting:** Configure **email alerts** via the Resend API to be notified immediately when a target microservice becomes unreachable. This ensures you can respond to service disruptions promptly.
-  * **Developer-Friendly Stack:** The project is built with a modern, production-ready stack: **FastAPI** for the backend, **React + TypeScript** for the frontend, **Postgres** for persistent data, and **Redis** for high-speed caching and state management.
+NasGateway sits in front of your microservices. You add an endpoint in the dashboard, say which methods it allows, and where it forwards to. The gateway then checks the API key or JWT, applies the rate limit, and either answers from the Redis cache or forwards the request upstream.
 
------
+Every request is written to a live log you can watch in the dashboard. If an upstream is unreachable, the gateway can send an email alert through Resend.
 
-## 🏗️ Architecture
+## Numbers
 
-NasGateway's architecture is built on a set of interconnected Docker containers, orchestrated by Docker Compose. This modular design ensures each service is isolated, scalable, and easy to manage.
+Measured on one laptop with the real gateway, Redis and PostgreSQL. The upstream is a small local server that waits 50 ms before it answers. 300 GET requests per case after 20 warm-up requests, one worker, one request at a time.
 
-The system consists of the following core components:
+| Case | Median | p95 |
+|---|---|---|
+| Cache hit | 1.3 ms | 1.6 ms |
+| Uncached, before the fix | 84.1 ms | 90.6 ms |
+| Uncached, after the fix | 54.2 ms | 55.4 ms |
 
-  * **Frontend (Dashboard):** A React application served by Nginx that provides the administrative interface for managing the gateway. It communicates with the backend via REST APIs and a dedicated WebSocket connection for logs.
-  * **Backend (Gateway):** A FastAPI application that serves as the core of the gateway. It handles all incoming traffic, applies configured rules, and proxies requests to the appropriate upstream microservices. It's also responsible for managing configuration and streaming logs.
-  * **PostgreSQL:** A persistent database that stores all critical configuration data, including defined endpoints, API keys, and global settings.
-  * **Redis:** An in-memory data store used for high-performance operations, including response caching, rate limiting, connection tracking, and temporary state for email alert deduplication.
+The fix: the gateway used to create a new HTTP client for every proxied request. It now reuses one. With an upstream that answers instantly, the gateway's own cost per uncached request went from 31.4 ms to 2.3 ms.
 
------
+Limits: everything ran on one machine over localhost, with a simulated upstream and no concurrent load. Real network latency will dominate these numbers. Treat them as a comparison between cached and uncached, not as a capacity figure.
 
-## 📊 Architectural Diagram
+## Run it
 
-![Architectural Diagram](diagram.png)
+```bash
+git clone https://github.com/nasaou/NasGateway && cd NasGateway
+# create .env with RESEND_API_KEY (only needed for email alerts)
+docker compose up --build
+```
 
------
+Dashboard at `localhost:3000`, API docs at `localhost:8000/docs`.
 
-## 📦 Services
+## Where things are
 
-The project's services are defined in `docker-compose.yml`, simplifying the setup process.
+| Path | What it does |
+|---|---|
+| `backend/app/api/gateway.py` | Catches every request, checks rules, caches, forwards |
+| `backend/app/modules/` | Authentication, caching, config loading, rate limiting |
+| `backend/app/core/` | Redis, database, log streaming, email alerts |
+| `frontend/` | React dashboard |
 
-  * `gateway`: The FastAPI backend service.
-      * Builds from `./backend` directory.
-      * Exposes port `8000`.
-      * Depends on `db` and `redis`.
-  * `dashboard`: The React frontend service.
-      * Builds from `./frontend` directory.
-      * Exposes port `3000`.
-      * Depends on `gateway`.
-  * `db`: The PostgreSQL database service.
-      * Uses the `postgres:14-alpine` image.
-      * Uses a persistent volume for data.
-  * `redis`: The Redis cache service.
-      * Uses the `redis:6-alpine` image.
-      * Uses a persistent volume for data.
+## Not done yet
 
------
-
-## ⚙️ Environment and Secrets
-
-For security, sensitive information is managed via a `.env` file, which is kept out of version control. The recommended `.env` structure is provided in the documentation.
-
-  * `RESEND_API_KEY`: A critical secret used for sending email alerts.
-  * `DATABASE_URL` and `REDIS_URL`: Connection strings for the databases.
-  * `DASHBOARD_ORIGINS`: Defines allowed CORS origins for the frontend.
-
------
-
-## 🚀 Setup and Quickstart
-
-**Prerequisites:** Docker Desktop and Git.
-
-1.  **Clone the Repository:**
-    ```bash
-    git clone <your_repo_url>
-    cd NasGateway
-    ```
-2.  **Create `.env` File:**
-      * Copy the example provided in the documentation and fill in your `RESEND_API_KEY`.
-3.  **Run with Docker Compose:**
-    ```bash
-    docker compose up --build
-    ```
-4.  **Access the Services:**
-      * **Dashboard:** `http://localhost:3000`
-      * **Backend API:** `http://localhost:8000`
-      * **API Docs:** `http://localhost:8000/docs`
-      * **WebSocket Logs:** `ws://localhost:8000/ws/logs`
-
------
-
-## 👨‍💻 Local Development (without Docker)
-
-If you prefer to run services locally outside of Docker, follow these steps:
-
-  * **Backend:** Requires Python 3.11, PostgreSQL, and Redis. Install dependencies with `pip install -r requirements.txt` and run with `uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload`.
-  * **Frontend:** Requires Node 20.x. From the `frontend/` directory, run `npm install` followed by `npm run dev`.
-
------
-
-## 🛡️ Security and Hardening
-
-  * Always use a `.env` file for secrets and add it to your `.gitignore`.
-  * Regularly update dependencies and base Docker images to patch vulnerabilities.
-  * For production, consider using a dedicated secrets manager.
-
------
-
-## 🆘 Troubleshooting
-
-  * **Connection Issues:** Verify port mappings and check for CORS errors in your browser's developer tools.
-  * **Email Alerts:** Ensure `RESEND_API_KEY` is set and both `email_alerts_enabled` and `alert_email` are configured in the settings.
-  * **Database/Redis:** Check container logs for connection errors; the backend includes retries to handle temporary issues.
-
------
-
-## 🗺️ Roadmap
-
-  * Refine API-key management with better UX for rotation and auditing.
-  * Implement health and metrics endpoints for advanced monitoring (e.g., Prometheus/OpenTelemetry).
-  * Add CI/CD pipelines and environment-specific Docker Compose overrides.
-
-
------
-
-**Command Quick Reference**
-
-| Command                        | Description                                 |
-| ------------------------------ | ------------------------------------------- |
-| `docker compose up --build`    | Build and run all services                  |
-| `docker compose down`          | Stop and remove containers                  |
-| `docker compose logs -f gateway` | Tail the logs for the gateway service       |
-| `http://localhost:3000`        | Access the dashboard                        |
-| `http://localhost:8000/docs`   | Access the OpenAPI documentation            |
+Key rotation and auditing, health and metrics endpoints, CI. No load test with many clients yet.
